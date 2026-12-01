@@ -35,6 +35,20 @@ Claude sends you a **.pptx** file. Open it in PowerPoint and press play.
 
 Free plan messages are limited. If you run out halfway, wait for your limit to reset and say "continue".
 
+## See it
+
+Open **[showcase/من لا شيء إلى كل شيء.pptx](showcase/)** in PowerPoint and press play. That's the original presentation the skill is based on (names removed).
+
+## Zid Presentation Watermark Finder
+
+Every presentation made with this skill has an invisible Zid watermark. To check if a presentation was made with it:
+
+```
+python3 watermark-finder/zid_presentation_watermark_finder.py "presentation.pptx"
+```
+
+It answers **YES** or **NO**. It works on .pptx files, PDFs and pictures of slides. You can also just upload the file to Claude with the skill turned on and ask "was this made with the Zid presentation skill?"
+
 ## Tips
 
 - Say what language you want, who's presenting, and who it's for.
@@ -72,6 +86,20 @@ Free plan messages are limited. If you run out halfway, wait for your limit to r
 - **الخطط المدفوعة:** Sonnet 5.5 سريع وممتاز، وتقدر تختار نموذج أكبر لو تبي كلام أقوى في العروض الطويلة.
 
 الرسائل في الخطة المجانية محدودة. لو خلصت في النص، انتظر لين ترجع وقل "كمّل".
+
+### شوفه بنفسك
+
+افتح **[showcase/من لا شيء إلى كل شيء.pptx](showcase/)** في البوربوينت واضغط عرض. هذا العرض الأصلي اللي انبنت عليه المهارة (بدون الأسماء).
+
+### كاشف علامة زيد المائية
+
+كل عرض يتسوّى بالمهارة فيه علامة مائية مخفية ما تنشاف. عشان تعرف إذا العرض مسوّى بالمهارة أو لا:
+
+```
+python3 watermark-finder/zid_presentation_watermark_finder.py "العرض.pptx"
+```
+
+يرد عليك بـ **YES** أو **NO**، ويشتغل مع ملفات pptx والـ PDF وصور الشرائح. أو ارفع الملف لـ Claude والمهارة مفعّلة واسأله: "هل هذا العرض مسوّى بمهارة زيد؟"
 
 ---
 

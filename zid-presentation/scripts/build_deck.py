@@ -15,6 +15,9 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from zid_presentation_watermark_finder import stamp_pptx
+
 W, H = 13.333, 7.5
 EMU = 914400
 PX = 1920 / W
@@ -446,7 +449,10 @@ class Deck:
             self.animate(s, i)
         self.prs.core_properties.title = self.spec.get("title", "")
         self.prs.core_properties.author = self.spec.get("author", "")
-        self.prs.save(self.out)
+        raw = self.out + ".raw.pptx"
+        self.prs.save(raw)
+        stamp_pptx(raw, self.out, {"theme": self.spec.get("theme", "space"), "slides": len(self.spec.get("slides", []))})
+        os.remove(raw)
         return self.out
 
 
