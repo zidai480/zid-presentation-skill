@@ -147,6 +147,7 @@ class Deck:
         self.prs.slide_width, self.prs.slide_height = Emu(int(W * EMU)), Emu(int(H * EMU))
         self.seed = spec.get("seed", 7)
         self.n = 0
+        self.heroes = {}
 
     def num(self, t):
         return t.translate(AR_DIGITS) if self.ar_digits else t
@@ -170,10 +171,10 @@ class Deck:
         pic.name = "Background"
         if notes:
             s.notes_slide.notes_text_frame.text = notes
-        s._builds = []
+        s._anims = []
         return s
 
-    def text(self, s, left, top, width, height, text, size, color="FFFFFF", bold=False, align=None, anchor=MSO_ANCHOR.TOP, build=True, name=None, spacing=1.1):
+    def text(self, s, left, top, width, height, text, size, color="FFFFFF", bold=False, align=None, anchor=MSO_ANCHOR.TOP, build=True, name=None, spacing=1.1, fx="up"):
         tb = s.shapes.add_textbox(Emu(int(self.x(left, width) * EMU)), Emu(int(top * EMU)), Emu(int(width * EMU)), Emu(int(height * EMU)))
         tf = tb.text_frame
         tf.word_wrap = True
@@ -205,7 +206,7 @@ class Deck:
         if name:
             tb.name = name
         if build:
-            s._builds.append(tb.shape_id)
+            s._anims.append((tb.shape_id, fx))
         return tb
 
     def bullets(self, s, left, top, width, items, size=20):
@@ -218,8 +219,8 @@ class Deck:
             dot.fill.fore_color.rgb = rgb(self.accent)
             dot.line.fill.background()
             self.text(s, left + 0.3, y, width - 0.3, h, it, size, "E6E3F2", build=False)
-            grp_ids = [dot.shape_id, s.shapes[-1].shape_id]
-            s._builds.extend(grp_ids)
+            s._anims.append((dot.shape_id, "fade"))
+            s._anims.append((s.shapes[-1].shape_id, "up"))
             y += h + 0.18
         return y
 
@@ -238,21 +239,28 @@ class Deck:
         etree.SubElement(ln, qn("a:alpha")).set("val", "45000")
         r.shadow.inherit = False
         if build:
-            s._builds.append(r.shape_id)
+            s._anims.append((r.shape_id, "zoom"))
         return r
 
     def picture(self, s, item, left, top, size, idx=0, build=True):
+        hid = item.get("id") if isinstance(item, dict) else None
         path = item.get("image") if isinstance(item, dict) else None
-        if not path or not os.path.exists(path):
+        if hid and hid in self.heroes:
+            path = self.heroes[hid]
+        elif not path or not os.path.exists(path):
             colors = self.theme["orbs"]
             color = (item.get("color") if isinstance(item, dict) else None) or colors[idx % len(colors)]
             kind = (item.get("orb") if isinstance(item, dict) else None) or "planet"
             path = self.img(f"orb{self.n}_{idx}.png")
             orb(color.lstrip("#"), path, kind, self.seed + self.n * 10 + idx)
+        if hid:
+            self.heroes.setdefault(hid, path)
         pic = s.shapes.add_picture(path, Emu(int(self.x(left, size) * EMU)), Emu(int(top * EMU)), Emu(int(size * EMU)), Emu(int(size * EMU)))
-        pic.name = (item.get("name") if isinstance(item, dict) and item.get("name") else f"Visual {self.n}.{idx}")
-        if build:
-            s._builds.append(pic.shape_id)
+        pic.name = f"!!{hid}" if hid else (item.get("name") if isinstance(item, dict) and item.get("name") else f"Visual {self.n}.{idx}")
+        if build and not hid:
+            s._anims.append((pic.shape_id, "zoom"))
+        if isinstance(item, dict) and item.get("grow"):
+            s._anims.append((pic.shape_id, "grow"))
         return pic
 
     def footer(self, s):
@@ -261,10 +269,10 @@ class Deck:
 
     def title_slide(self, d):
         s = self.new_slide("title", d.get("notes"))
-        self.picture(s, d.get("visual", {"orb": "sun", "color": self.theme["orbs"][0], "name": "Hero"}), 8.2, 1.2, 4.6, 0, build=False)
+        self.picture(s, d.get("visual", {"orb": "sun", "color": self.theme["orbs"][0], "id": "sun"}), 8.2, 1.2, 4.6, 0, build=False)
         if d.get("eyebrow"):
-            self.text(s, 0.8, 1.55, 6.6, 0.4, d["eyebrow"], 16, self.accent, True)
-        self.text(s, 0.8, 2.05, 6.8, 2.2, d.get("title", ""), 50, bold=True, spacing=1.0)
+            self.text(s, 0.8, 1.55, 6.6, 0.4, d["eyebrow"], 16, self.accent, True, name="KICKER")
+        self.text(s, 0.8, 2.05, 6.8, 2.2, d.get("title", ""), 50, bold=True, spacing=1.0, name="TITLE")
         if d.get("subtitle"):
             self.text(s, 0.8, 4.2, 6.4, 0.9, d["subtitle"], 18, "C9C4DE")
         if d.get("presenter"):
@@ -276,17 +284,17 @@ class Deck:
     def section_slide(self, d):
         s = self.new_slide("section", d.get("notes"))
         if d.get("visual", True):
-            v = d.get("visual") if isinstance(d.get("visual"), dict) else {"orb": "sun", "color": "FFD9A0"}
+            v = d.get("visual") if isinstance(d.get("visual"), dict) else {"orb": "sun", "color": self.theme["orbs"][0], "id": "sun"}
             self.picture(s, v, 8.9, 2.1, 3.2, 1, build=False)
         if d.get("eyebrow"):
-            self.text(s, 0.8, 2.55, 7.4, 0.45, d["eyebrow"], 17, self.accent, True)
-        self.text(s, 0.8, 3.05, 7.6, 1.6, d.get("title", ""), 54, bold=True, spacing=1.0)
+            self.text(s, 0.8, 2.55, 7.4, 0.45, d["eyebrow"], 17, self.accent, True, name="KICKER")
+        self.text(s, 0.8, 3.05, 7.6, 1.6, d.get("title", ""), 54, bold=True, spacing=1.0, name="TITLE")
         self.footer(s)
         return s
 
     def bullets_slide(self, d):
         s = self.new_slide("bullets", d.get("notes"))
-        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True)
+        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True, name="TITLE")
         has_vis = d.get("visual", True)
         width = 7.2 if has_vis else 11.5
         self.bullets(s, 0.8, 1.85, width, d.get("bullets", [])[:5])
@@ -300,7 +308,7 @@ class Deck:
 
     def cards_slide(self, d):
         s = self.new_slide("cards", d.get("notes"))
-        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True)
+        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True, name="TITLE")
         cards = d.get("cards", [])[:4]
         n = max(1, len(cards))
         gap = 0.35
@@ -314,7 +322,7 @@ class Deck:
             self.text(s, left + 0.25, top + 0.45 + sz, cw - 0.5, 0.5, c.get("title", ""), 18, self.accent, True)
             self.text(s, left + 0.25, top + 0.95 + sz, cw - 0.5, ch - sz - 1.1, c.get("text", ""), 13, "D9D6E8")
             if i < n - 1:
-                self.text(s, left + cw + gap / 2 - 0.15, top + ch / 2 - 0.25, 0.3, 0.5, "‹" if self.rtl else "›", 24, "8E88B3", build=False)
+                self.text(s, left + cw + gap / 2 - 0.15, top + ch / 2 - 0.25, 0.3, 0.5, "‹" if self.rtl else "›", 24, "8E88B3", fx="wipe")
         if d.get("stat"):
             st = d["stat"]
             self.text(s, 0.8, 6.0, 11.7, 0.6, [f"{st.get('value', '')}  {st.get('label', '')}"], 20, "FFFFFF", True, align=PP_ALIGN.CENTER)
@@ -323,7 +331,7 @@ class Deck:
 
     def flow_slide(self, d):
         s = self.new_slide("flow", d.get("notes"))
-        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True)
+        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True, name="TITLE")
         steps = d.get("steps", [])[:5]
         n = max(1, len(steps))
         seg = 11.7 / n
@@ -334,7 +342,7 @@ class Deck:
             self.text(s, left + 0.1, 1.95 + sz, seg - 0.2, 0.45, st.get("title", ""), 17, self.accent, True, align=PP_ALIGN.CENTER)
             self.text(s, left + 0.1, 2.4 + sz, seg - 0.2, 1.0, st.get("text", ""), 12, "D9D6E8", align=PP_ALIGN.CENTER)
             if i < n - 1:
-                self.text(s, left + seg - 0.2, 1.9 + sz / 2 - 0.25, 0.4, 0.5, "←" if self.rtl else "→", 22, self.accent, build=False, align=PP_ALIGN.CENTER)
+                self.text(s, left + seg - 0.2, 1.9 + sz / 2 - 0.25, 0.4, 0.5, "←" if self.rtl else "→", 22, self.accent, fx="wipe", align=PP_ALIGN.CENTER)
         if d.get("note"):
             self.panel(s, 2.3, 5.75, 8.7, 0.95)
             self.text(s, 2.6, 5.9, 8.1, 0.7, d["note"], 14, "E6E3F2", align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
@@ -343,7 +351,7 @@ class Deck:
 
     def split_slide(self, d):
         s = self.new_slide("split", d.get("notes"))
-        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True)
+        self.text(s, 0.8, 0.6, 11.7, 0.9, d.get("title", ""), 36, bold=True, name="TITLE")
         cols = d.get("columns", [])[:2]
         for i, c in enumerate(cols):
             left = 0.8 + i * 6.25
@@ -357,6 +365,8 @@ class Deck:
         line.line.color.rgb = rgb("7FC8FF")
         line.line.width = Pt(1.5)
         line.line.dash_style = 7
+        line.name = "Divider"
+        s._anims.append((line.shape_id, "wipe"))
         if d.get("divider_label"):
             self.text(s, W / 2 - 1.5, 6.65, 3.0, 0.35, d["divider_label"], 11, "7FC8FF", align=PP_ALIGN.CENTER, build=False)
         self.footer(s)
@@ -364,10 +374,10 @@ class Deck:
 
     def closing_slide(self, d):
         s = self.new_slide("closing", d.get("notes"))
-        self.picture(s, d.get("visual", {"orb": "sun", "color": self.theme["orbs"][0], "name": "Hero"}), 0.6, 1.0, 4.2, 0, build=False)
+        self.picture(s, d.get("visual", {"orb": "sun", "color": self.theme["orbs"][0], "id": "sun"}), 0.6, 1.0, 4.2, 0, build=False)
         if d.get("eyebrow"):
-            self.text(s, 5.6, 1.2, 7.0, 0.4, d["eyebrow"], 16, self.accent, True)
-        self.text(s, 5.6, 1.65, 7.0, 1.1, d.get("title", "Thank you"), 46, bold=True)
+            self.text(s, 5.6, 1.2, 7.0, 0.4, d["eyebrow"], 16, self.accent, True, name="KICKER")
+        self.text(s, 5.6, 1.65, 7.0, 1.1, d.get("title", "Thank you"), 46, bold=True, name="TITLE")
         y = self.bullets(s, 5.6, 2.95, 7.0, d.get("bullets", [])[:4], 16)
         for cr in d.get("credits", [])[:3]:
             self.text(s, 5.6, max(y + 0.15, 5.4), 7.0, 0.35, cr, 13, self.accent, True)
@@ -381,20 +391,44 @@ class Deck:
         else:
             ac = etree.fromstring('<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="slow"><p:fade/></p:transition>')
         sld.append(ac)
-        ids = s._builds if self.spec.get("animations", True) else []
-        if not ids:
+        anims = s._anims if self.spec.get("animations", True) else []
+        if not anims:
             return
         cid = [3]
 
         def nid():
             cid[0] += 1
             return cid[0]
+
+        def vis(sp):
+            return f'<p:set><p:cBhvr><p:cTn id="{nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>'
+
+        def fade(sp, dur, flt="fade"):
+            return f'<p:animEffect transition="in" filter="{flt}"><p:cBhvr><p:cTn id="{nid()}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+
+        def move(sp, dur, attr, start):
+            return f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{nid()}" dur="{dur}" decel="100000" fill="hold"/><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl><p:attrNameLst><p:attrName>{attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="{start}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#{attr}"/></p:val></p:tav></p:tavLst></p:anim>'
+
+        step = 90 if len(anims) > 12 else 140
         pars = []
-        for k, sp in enumerate(ids):
+        t0 = 0
+        for k, (sp, kind) in enumerate(anims):
             node = "afterEffect" if k == 0 else "withEffect"
-            delay = 0 if k == 0 else k * 140
-            a, b, c, e = nid(), nid(), nid(), nid()
-            pars.append(f'<p:par><p:cTn id="{a}" presetID="42" presetClass="entr" presetSubtype="0" fill="hold" nodeType="{node}"><p:stCondLst><p:cond delay="{delay}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="{b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{c}" dur="550"/><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl></p:cBhvr></p:animEffect><p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{e}" dur="550" decel="100000" fill="hold"/><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_y+0.025"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_y"/></p:val></p:tav></p:tavLst></p:anim></p:childTnLst></p:cTn></p:par>')
+            delay = 0 if k == 0 else t0
+            if kind == "grow":
+                pars.append(f'<p:par><p:cTn id="{nid()}" presetID="6" presetClass="emph" presetSubtype="0" fill="hold" grpId="1" nodeType="{node}"><p:stCondLst><p:cond delay="{delay + 900}"/></p:stCondLst><p:childTnLst><p:animScale><p:cBhvr><p:cTn id="{nid()}" dur="2600" accel="20000" decel="80000" fill="hold"/><p:tgtEl><p:spTgt spid="{sp}"/></p:tgtEl></p:cBhvr><p:by x="140000" y="140000"/></p:animScale></p:childTnLst></p:cTn></p:par>')
+                continue
+            head = lambda pid, sub: f'<p:par><p:cTn id="{nid()}" presetID="{pid}" presetClass="entr" presetSubtype="{sub}" fill="hold" grpId="0" nodeType="{node}"><p:stCondLst><p:cond delay="{delay}"/></p:stCondLst><p:childTnLst>'
+            if kind == "zoom":
+                body = head(53, 16) + vis(sp) + fade(sp, 700) + move(sp, 700, "ppt_w", "#ppt_w*0.9") + move(sp, 700, "ppt_h", "#ppt_h*0.9")
+            elif kind == "fade":
+                body = head(10, 0) + vis(sp) + fade(sp, 600)
+            elif kind == "wipe":
+                body = head(22, 1) + vis(sp) + fade(sp, 800, "wipe(up)")
+            else:
+                body = head(42, 0) + vis(sp) + fade(sp, 550) + move(sp, 550, "ppt_y", "#ppt_y+0.025")
+            pars.append(body + '</p:childTnLst></p:cTn></p:par>')
+            t0 = delay + step
         outer = nid()
         inner = nid()
         xml = (f'<p:timing xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'

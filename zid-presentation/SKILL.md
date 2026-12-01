@@ -32,7 +32,7 @@ Made by Zid (zid-ai.dev). This skill turns a topic into a presentation that look
 
 - **Very little text.** A title of 2 to 6 words. At most 4 or 5 points per slide, each under about 12 words. No paragraphs.
 - **The gold line above the title** (`eyebrow`) gives context, like "Part two · 4.6 billion years ago" or "A journey 13.8 billion years long".
-- **Every slide has a visual.** Use glowing orbs: `"orb": "planet"`, `"orb": "sun"` or `"orb": "ringed"` with a `color` hex. If the person gives real images, use `"image": "path.png"` instead (transparent PNGs look best).
+- **Every slide has a visual.** Plan 1 or 2 recurring objects (with an `id`) that travel through the whole deck. Use glowing orbs: `"orb": "planet"`, `"orb": "sun"` or `"orb": "ringed"` with a `color` hex. If the person gives real images, use `"image": "path.png"` instead (transparent PNGs look best).
 - **Pick colors that mean something.** Sun = warm yellow or orange, Earth = blue, rock = brown or grey, ice = light blue.
 - **Numbers become the hero.** Put a striking fact in `stat` on a cards slide, like "99.8%".
 - **Arabic:** set `"language": "ar-SA"`. Text goes right to left, the layout mirrors itself and numbers use Arabic digits (٠١٢٣). Set `"arabic_digits": false` to keep 0123.
@@ -60,11 +60,23 @@ Made by Zid (zid-ai.dev). This skill turns a topic into a presentation that look
 
 - `cards`: 2 to 4 cards. `flow`: 3 to 5 steps. `split`: exactly 2 columns with up to 4 visuals each.
 - Any slide can have `"notes"` with what to say out loud. They go into the speaker notes.
+- Any visual can have `"id"` (flies between slides, see Animations) and `"grow": true`.
 - Other options: `"animations": false` turns off the fade-ins, `"morph": false` uses plain fades between slides, `"slide_numbers": false` hides numbers, `"seed": 12` gives different backgrounds, `"accent": "F2C14E"` changes the gold color.
 
-## Animations
+## Animations (the cool part)
 
-Each slide plays its build by itself after the transition: points, cards and visuals fade in and slide up one after another. Slides change with Morph, which falls back to a fade on older PowerPoint. Keynote and Google Slides open the file but may play simpler transitions.
+These are the same animations as the original Zid deck:
+
+- **Flying objects with Morph.** Give a visual an `"id"`, like `{"id": "sun"}` or `{"id": "earth"}`. Every visual with the same id is the same object, so when the next slide has it in a different place or size, it **flies and resizes** there during the slide change. Use this to tell the story: the sun from the title slide glides to the section slide, then shrinks into the last card; the earth moves from the steps slide into the comparison slide. The title, section and closing slides already share a `"sun"` unless you give them another visual. An object with an id never fades in on its own; it arrives by flying.
+- **Titles glide too.** Every title and gold line has the same name on every slide, so Morph slides them into place instead of cutting.
+- **Builds play by themselves** right after each slide change, one after another:
+  - titles and points **fade up** (fade in while rising a little)
+  - cards, panels and pictures **zoom in** softly from 90%
+  - small icons and dots **fade**
+  - arrows and divider lines **wipe** in
+- **Grow.** Add `"grow": true` to a visual to make it slowly swell to 140% after it appears, like a balloon being blown up. Use it once per deck, on the slide where it means something (expanding, growing, inflating).
+
+Morph needs PowerPoint 2019, PowerPoint for Microsoft 365, or PowerPoint on the web; older versions get a fade instead. Keynote and Google Slides open the file but play simpler transitions.
 
 ## Examples
 

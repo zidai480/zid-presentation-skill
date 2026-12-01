@@ -3,10 +3,76 @@
   "language": "en",
   "theme": "ember",
   "slides": [
-    {"type": "title", "eyebrow": "A science talk", "title": ["How Volcanoes", "Work"], "subtitle": "What happens under our feet before a mountain breathes fire", "presenter": "Your Name", "info": "Grade 8 · Your School"},
-    {"type": "section", "eyebrow": "Part one", "title": "Inside the Earth"},
-    {"type": "bullets", "title": "A planet with a hot heart", "bullets": ["The Earth has a crust, a mantle and a core", "Deep down it is hot enough to melt rock", "Melted rock underground is called magma", "Magma is lighter than solid rock, so it rises"], "visual": {"color": "E46A4C"}},
-    {"type": "flow", "title": "From magma to eruption", "steps": [{"title": "Melting", "text": "Rock melts deep below", "color": "C4502E"}, {"title": "Rising", "text": "Magma pushes upward", "color": "FF6B4A"}, {"title": "Pressure", "text": "Gas builds up inside", "color": "FFB547"}, {"title": "Eruption", "text": "Lava and ash burst out", "orb": "sun", "color": "FFB547"}], "note": "When magma reaches the surface we call it lava"},
-    {"type": "closing", "eyebrow": "That's the story", "title": "Thank you", "bullets": ["Magma forms deep inside the Earth", "Gas pressure pushes it up", "An eruption lets it all out"], "credits": ["Teacher: Name"]}
+    {
+      "type": "title",
+      "eyebrow": "A science talk",
+      "title": [
+        "How Volcanoes",
+        "Work"
+      ],
+      "subtitle": "What happens under our feet before a mountain breathes fire",
+      "presenter": "Your Name",
+      "info": "Grade 8 · Your School"
+    },
+    {
+      "type": "section",
+      "eyebrow": "Part one",
+      "title": "Inside the Earth"
+    },
+    {
+      "type": "bullets",
+      "title": "A planet with a hot heart",
+      "bullets": [
+        "The Earth has a crust, a mantle and a core",
+        "Deep down it is hot enough to melt rock",
+        "Melted rock underground is called magma",
+        "Magma is lighter than solid rock, so it rises"
+      ],
+      "visual": {
+        "color": "E46A4C"
+      }
+    },
+    {
+      "type": "flow",
+      "title": "From magma to eruption",
+      "steps": [
+        {
+          "title": "Melting",
+          "text": "Rock melts deep below",
+          "color": "C4502E"
+        },
+        {
+          "title": "Rising",
+          "text": "Magma pushes upward",
+          "color": "FF6B4A"
+        },
+        {
+          "title": "Pressure",
+          "text": "Gas builds up inside",
+          "color": "FFB547"
+        },
+        {
+          "title": "Eruption",
+          "text": "Lava and ash burst out",
+          "orb": "sun",
+          "color": "FFB547",
+          "id": "sun"
+        }
+      ],
+      "note": "When magma reaches the surface we call it lava"
+    },
+    {
+      "type": "closing",
+      "eyebrow": "That's the story",
+      "title": "Thank you",
+      "bullets": [
+        "Magma forms deep inside the Earth",
+        "Gas pressure pushes it up",
+        "An eruption lets it all out"
+      ],
+      "credits": [
+        "Teacher: Name"
+      ]
+    }
   ]
 }

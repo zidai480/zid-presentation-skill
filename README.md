@@ -2,7 +2,7 @@
 
 **Made by Zid** · [zid-ai.dev](https://zid-ai.dev)
 
-A Claude skill that makes presentations look like a movie trailer: dark cinematic backgrounds, glowing planets and suns, big titles, very little text, and points that fade in one by one with smooth Morph transitions. It works in **English and Arabic** (Arabic goes right to left automatically).
+A Claude skill that makes presentations look like a movie trailer: dark cinematic backgrounds, glowing planets and suns, big titles, very little text, and the same animations as the original: planets and suns that fly and resize between slides with Morph, titles that glide into place, and points that fade up one by one. It works in **English and Arabic** (Arabic goes right to left automatically).
 
 It started with a PowerPoint I made with Claude for my little brother's school presentation about the Big Bang. People loved it so much that I turned the style into a skill anyone can use.
 
@@ -48,7 +48,7 @@ Free plan messages are limited. If you run out halfway, wait for your limit to r
 
 **صنعها زيد** · [zid-ai.dev](https://zid-ai.dev)
 
-مهارة (Skill) لـ Claude تصنع عروض بوربوينت شكلها مثل إعلان فيلم: خلفيات فضائية، كواكب وشموس مضيئة، عناوين كبيرة، نص قليل جداً، والنقاط تظهر واحدة واحدة مع انتقالات Morph ناعمة. تشتغل **بالعربي والإنجليزي**، والعربي يكون من اليمين لليسار تلقائياً.
+مهارة (Skill) لـ Claude تصنع عروض بوربوينت شكلها مثل إعلان فيلم: خلفيات فضائية، كواكب وشموس مضيئة، عناوين كبيرة، نص قليل جداً، ونفس حركات العرض الأصلي: الكواكب والشمس تطير وتكبر وتصغر بين الشرائح بحركة Morph، والعناوين تنزلق لمكانها، والنقاط تطلع واحدة واحدة. تشتغل **بالعربي والإنجليزي**، والعربي يكون من اليمين لليسار تلقائياً.
 
 بدأت من عرض سويته مع Claude لأخوي الصغير عن الانفجار العظيم، وعجب الناس كثير، فحوّلت الأسلوب إلى مهارة يقدر يستخدمها أي أحد.
 
