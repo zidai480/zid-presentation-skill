@@ -14,7 +14,7 @@ It started with a PowerPoint I made with Claude for my little brother's school p
 
 **On Claude (website or app):**
 
-1. Download **zid-presentation.zip** from the [Releases page](../../releases/latest). Don't unzip it.
+1. Download **[zid-presentation.zip](https://github.com/zidai480/zid-presentation-skill/raw/main/zid-presentation.zip)**. Don't unzip it.
 2. In Claude, open **Settings → Capabilities** and turn on **Code execution** (it may be called "Create and edit files").
 3. Go to **Customize → Skills**, press **+**, then **Create skill → Upload a skill**.
 4. Pick the **zid-presentation.zip** file you downloaded.
@@ -54,7 +54,7 @@ Free plan messages are limited. If you run out halfway, wait for your limit to r
 
 ### طريقة التثبيت (دقيقتين)
 
-1. نزّل ملف **zid-presentation.zip** من [صفحة الإصدارات](../../releases/latest). لا تفك الضغط.
+1. نزّل ملف **[zid-presentation.zip](https://github.com/zidai480/zid-presentation-skill/raw/main/zid-presentation.zip)**. لا تفك الضغط.
 2. في Claude افتح **الإعدادات ← Capabilities** وشغّل **Code execution** (ممكن يكون اسمه "Create and edit files").
 3. روح **Customize ← Skills** واضغط **+** ثم **Create skill ← Upload a skill**.
 4. اختر ملف **zid-presentation.zip**.
